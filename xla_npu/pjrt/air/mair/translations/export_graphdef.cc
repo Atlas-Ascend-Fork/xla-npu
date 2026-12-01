@@ -73,6 +73,11 @@ const std::unordered_map<std::string, std::vector<std::string>>
         {"ReduceAll", {"x", "axes"}},
         {"ReduceAny", {"x", "axes"}},
         {"BatchMatMul", {"x1", "x2"}},
+        // 集合通信算子输入名与 ir/mair_ops.td 保持一致。缺这两条映射时
+        // getGeOpInputName 返回 nullptr，调用方未判空直接解引用，含
+        // all_reduce/all_gather 的模型在编译期必然崩溃。
+        {"HcomAllReduce", {"x", "allreduce_type"}},
+        {"HcomAllGather", {"x", "rank_size"}},
 };
 
 const std::map<ge::DataType, std::string> DataTypeNames = {
@@ -395,6 +400,13 @@ bool Exporter::processOperationInputs(mlir::Operation& mlirOp,
     printSymbolInfo(it->second);
 
     const std::string* inputName = getGeOpInputName(opType, i);
+    if (inputName == nullptr) {
+      // 算子不在映射表或操作数下标越界时返回 nullptr，必须显式失败，
+      // 否则下方解引用空指针导致编译进程崩溃。
+      NPU_LOG_FORMAT_PRINT(ERROR, "No GE input name for op[%s] operand[%d]",
+                           opType.c_str(), i);
+      return false;
+    }
 
     ge::Operator inputOp = it->second.geOp;
     geOp.SetInput(inputName->c_str(), inputOp);

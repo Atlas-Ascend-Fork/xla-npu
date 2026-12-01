@@ -2252,15 +2252,18 @@ mlir::AffineMap HloToAfirConverter::BuildOperandIndexingMap(
 
   // Build operand map
   llvm::SmallVector<mlir::AffineExpr> operand_exprs;
-  int64_t data_dim_idx = 0;
   for (int64_t i = 0; i < operand_rank; ++i) {
     if (is_broadcast_dim[i]) {
       operand_exprs.push_back(builder_.getAffineConstantExpr(0));
     } else {
-      if (data_dim_idx < broadcast_dims.size()) {
-        int64_t result_dim = broadcast_dims[data_dim_idx];
+      // 数据维按操作数维 i 索引 broadcast_dims[i]（HLO 语义）。此前用递增
+      // 计数器 data_dim_idx，操作数含被判为 broadcast 的 size-1 维时计数
+      // 与操作数维序号错位，会把数据维映射到错误的 result 维，且映射
+      // 语法合法、verify 通过，造成静默错误计算。
+      if (i < static_cast<int64_t>(broadcast_dims.size()) &&
+          broadcast_dims[i] >= 0 && broadcast_dims[i] < result_rank) {
+        int64_t result_dim = broadcast_dims[i];
         operand_exprs.push_back(builder_.getAffineDimExpr(result_dim));
-        data_dim_idx++;
       } else {
         // Fallback: find matching dimension
         bool found = false;

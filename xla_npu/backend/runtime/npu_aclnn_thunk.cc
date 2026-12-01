@@ -187,8 +187,19 @@ absl::Status NpuAclnnThunk::Initialize(const InitializeParams& params) {
   absl::Status ret = absl::OkStatus();
 
   // 在 Initialize 阶段处理所有常量 buffer 中的特殊值 (-inf, +inf, nan)
-  // 这些特殊值只在图分配时写入，计算过程中不会产生
-  TF_RETURN_IF_ERROR(NpuThunk::InitializeSpecialValues(params, args_));
+  // 这些特殊值只在图分配时写入，计算过程中不会产生。
+  // InitializeSpecialValues 仅按 buffer 字节数判断浮点，不看元素类型；
+  // 4 字节整型标量的位模式可能恰好落在 float 的 inf/nan 区间，若一并
+  // 处理会被静默改写。因此这里只把 F32/F64 参数对应的 slice 传进去。
+  std::vector<BufferAllocation::Slice> float_args;
+  const auto& param_shapes = thunk_info().param_shapes;
+  for (size_t i = 0; i < args_.size() && i < param_shapes.size(); ++i) {
+    if (param_shapes[i].element_type() == xla::F32 ||
+        param_shapes[i].element_type() == xla::F64) {
+      float_args.push_back(args_[i]);
+    }
+  }
+  TF_RETURN_IF_ERROR(NpuThunk::InitializeSpecialValues(params, float_args));
   return ret;
 }
 

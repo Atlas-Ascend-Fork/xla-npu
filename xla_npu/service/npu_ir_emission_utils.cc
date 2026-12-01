@@ -232,6 +232,12 @@ absl::StatusOr<absl::InlinedVector<int64_t, 3>> NpuGetPackedTransposeTileSizes(
   // The shmem size is `shmem_dim x shmem_dim`.
   int64_t shmem_dim = kNpuNumShmemBanks * vector_size;
   int64_t tile_size_T1 = std::min(spec.dim_T1(), shmem_dim);
+  // 零元素 transpose（dim_T1 为 0）会让下方 shmem_dim / tile_size_T1 除零
+  // 触发 SIGFPE。返回错误让上层放弃 packed 转置路径。
+  if (tile_size_T1 == 0) {
+    return absl::InvalidArgumentError(absl::Substitute(
+        "Zero-sized T1 dimension in transpose: dim_T1=$0", spec.dim_T1()));
+  }
   int64_t tile_size_A = std::min(spec.dim_A(), shmem_dim / tile_size_T1);
   int64_t tile_size_T2 = std::min(spec.dim_T2(), shmem_dim);
   int64_t populated_shmem_rows = tile_size_T2;

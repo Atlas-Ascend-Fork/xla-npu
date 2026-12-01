@@ -1,4 +1,5 @@
-/* Copyright (c) 2026 Huawei Technologies Co., Ltd. All Rights Reserved.
+/* Copyright 2019 The OpenXLA Authors.
+Copyright (c) 2026 Huawei Technologies Co., Ltd. All Rights Reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -11,6 +12,9 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+This file is modified from OpenXLA source code.
+Modification: Custom adaptation for NPU/XLA-NPU scenarios.
 ==============================================================================*/
 
 #include "xla/xla_npu/backend/codegen/npu_custom.h"
@@ -48,6 +52,7 @@ limitations under the License.
 #include "xla/hlo/ir/hlo_computation.h"
 #include "xla/hlo/ir/hlo_instruction.h"
 #include "xla/hlo/ir/hlo_instructions.h"
+#include "xla/hlo/ir/hlo_module.h"
 #include "xla/hlo/ir/hlo_opcode.h"
 #include "xla/hlo/ir/ptrvec.h"
 #include "xla/hlo/utils/hlo_traversal.h"
@@ -105,6 +110,19 @@ struct CompileCache {
 
 namespace {
 
+// 生成 fusion 的编译缓存 key。编译缓存是进程级静态的，而 HLO computation
+// 名（如 fusion.1）只在模块内唯一，仅用名称做 key 会让后编译的模块命中
+// 另一模块同名 fusion 的结果，静默加载并执行计算体不同的 kernel。因此
+// key 中拼接所属模块的 unique_id 与计算体指令数，以区分不同模块的同名
+// fusion。
+std::string MakeFusionCacheKey(const HloComputation* computation) {
+  // HloComputation::name() 返回 absl::string_view，与 std::string 之间没有
+  // operator+ 重载，需先转成 std::string 再拼接。
+  return std::to_string(computation->parent()->unique_id()) + "/" +
+         std::string(computation->name()) + "/" +
+         std::to_string(computation->instruction_count());
+}
+
 absl::StatusOr<std::unique_ptr<NpuThunk>> BuildCustomKernelThunkForFusion(
     NpuIrEmitterContext& ir_emitter_context, const HloFusionInstruction& fusion,
     NpuCustomKernel custom_kernel) {
@@ -157,8 +175,7 @@ absl::StatusOr<NpuFusionEmissionResult> NpuCustomFusion::Emit(
   }
 
 #if NPU_AUTO_FUSE_BACKEND == 1
-  // 生成缓存 key - 直接使用 fusion computation 的名称 (calls 后的名称)
-  std::string cache_key = std::string(fused_computation->name());
+  std::string cache_key = MakeFusionCacheKey(fused_computation);
 
   // 检查缓存
   bool cache_hit = false;
