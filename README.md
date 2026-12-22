@@ -16,7 +16,7 @@
 
 XLA-NPU 通过实现 OpenXLA PJRT 运行时接口，调用 CANN Runtime 管理设备、Stream、Event、内存等资源驱动 NPU 执行；同时对接 CANN 生态中的 Graph Engine、AFIR/Ascend-MLIR、AutoFuse（Ascend C 自动融合）等编译后端完成图编译。昇腾为基于华为昇腾处理器和软件的行业应用及服务提供全栈 AI 计算基础设施，更多信息请访问[昇腾社区](https://www.hiascend.com/zh/)。
 
-![XLA-NPU 架构](docs/zh/overview.png)
+![XLA-NPU 架构](docs/zh/figures/overview.svg)
 
 ## ⚡️ 快速入门
 

@@ -4,7 +4,7 @@
 
 ### 1. 在 mair_ops.td 中添加 GatherV2Op 定义
 
-**文件**：[mair_ops.td](ir/mair_ops.td#L573-L588)
+**文件**：[mair_ops.td](ir/mair_ops.td#L577)
 
 ```td
 def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
@@ -24,6 +24,7 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
 ```
 
 **参数说明**：
+
 - `x`：输入张量
 - `indices`：索引张量
 - `axis`：指定收集的轴（标量张量）
@@ -31,11 +32,12 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
 
 ### 2. 实现 ConvertGatherOp 转换逻辑
 
-**文件**：[mair_passes.cc](transforms/mair_passes.cc#L846-L971)
+**文件**：[mair_passes.cc](transforms/mair_passes.cc#L778)
 
 **转换策略**：
 
 针对简单的单轴 gather 情况（满足以下条件）：
+
 1. `start_index_map` 只有一个元素
 2. `collapsed_slice_dims` 只有一个元素
 3. `collapsed_slice_dims[0] == start_index_map[0]`
@@ -44,6 +46,7 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
 **转换步骤**：
 
 1. **提取维度信息**：
+
    ```cpp
    auto offsetDims = dimensionNumbers.getOffsetDims();
    auto collapsedSliceDims = dimensionNumbers.getCollapsedSliceDims();
@@ -52,12 +55,14 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
    ```
 
 2. **创建 axis 常量**：
+
    ```cpp
    int64_t axis = startIndexMap[0];
    auto axisConst = rewriter.create<ConstantOp>(op.getLoc(), axisType, axisAttr);
    ```
 
 3. **处理 indices（可能需要 squeeze）**：
+
    ```cpp
    // 如果 index_vector_dim 是最后一个维度，且大小为 1，则 squeeze
    if (indexVectorDim == indicesRank - 1 && indicesShape.back() == 1) {
@@ -67,27 +72,31 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
    ```
 
 4. **创建 GatherV2Op**：
+
    ```cpp
    auto gatherResult = rewriter.create<GatherV2Op>(
-       op.getLoc(), op.getType(), operand, indices, 
+       op.getLoc(), op.getType(), operand, indices,
        axisConst.getResult(), nullptr);
    ```
 
 **调试日志**：
+
 - 打印转换前的 MLIR
 - 打印维度信息（operand shape, indices shape, offset_dims, collapsed_slice_dims, start_index_map, index_vector_dim, slice_sizes）
 - 打印转换后的 MLIR
 
 ### 3. 在 export_graphdef.cc 中添加 GatherV2 导出
 
-**文件**：[export_graphdef.cc](translations/export_graphdef.cc#L64)
+**文件**：[export_graphdef.cc](translations/export_graphdef.cc#L66)
 
 **添加的映射**：
+
 ```cpp
 {"GatherV2", {"x", "indices", "axis", "batch_dims"}},
 ```
 
 **说明**：
+
 - MLIR Op 到 GE Op 的转换是通用的，通过 `processOperationInputs` 函数使用 `inputNameMap` 来映射输入名称
 - 添加这个映射后，GatherV2Op 会自动被正确导出为 Ascend 的 GatherV2 操作
 
@@ -96,6 +105,7 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
 ### 用户的例子
 
 **输入**：
+
 ```mlir
 %13 = "stablehlo.gather"(%arg0, %5) <{
   dimension_numbers = #stablehlo.gather<
@@ -122,13 +132,15 @@ def Air_GatherV2Op : Air_Op<"GatherV2", [Pure]> {
    - `[1, 8, 1]` → `[1, 8]`（去掉最后一个维度）
 
 3. **创建 GatherV2**：
+
    ```mlir
    %axis = "mair.Const"() {value = 0 : i64} : () -> tensor<i64>
-   %result = "mair.GatherV2"(%arg0, %indices_squeezed, %axis) 
+   %result = "mair.GatherV2"(%arg0, %indices_squeezed, %axis)
      : (tensor<151936x896xf32>, tensor<1x8xi32>, tensor<i64>) -> tensor<1x8x896xf32>
    ```
 
 **语义解释**：
+
 ```python
 # 伪代码
 result = zeros([1, 8, 896])
@@ -172,16 +184,19 @@ for i in range(1):
 建议创建以下测试用例：
 
 1. **简单的单轴 gather**（当前支持）：
+
    ```mlir
    stablehlo.gather with start_index_map = [0], collapsed_slice_dims = [0]
    ```
 
 2. **不同轴的 gather**：
+
    ```mlir
    stablehlo.gather with start_index_map = [1], collapsed_slice_dims = [1]
    ```
 
 3. **多索引维度**：
+
    ```mlir
    stablehlo.gather with indices shape [batch, M, N, 1]
    ```

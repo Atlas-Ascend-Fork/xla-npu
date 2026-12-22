@@ -29,7 +29,7 @@ docs/
 ## 设计文档
 
 - [架构说明](./zh/design/architecture.md)：核心组件、编译执行流程、后端选择与扩展机制。
-- [架构示意图](./zh/overview.png)：XLA-NPU 与 JAX、XLA、CANN 的层次关系。
+- [架构示意图](./zh/figures/overview.svg)：XLA-NPU 与 JAX、XLA、CANN 的层次关系。
 
 ## 开发规范
 

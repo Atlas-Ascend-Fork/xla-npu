@@ -7,11 +7,13 @@
 ## 系统要求
 
 ### 必须满足
+
 - **Python >= 3.11**（推荐 3.11）：必须预先安装（系统自带、apt 安装或 conda 环境）
 - **基本工具**：`wget`， `curl`， `git`， `tar`， `xz`， `cmake`， `g++`
 - **磁盘空间**：至少 10GB 可用空间
 
 ### 推荐配置
+
 - 内存：至少 8GB
 - CPU：多核处理器（脚本会自动使用所有可用核心）
 
@@ -20,6 +22,7 @@
 ### 1. 安装 Python
 
 #### 方法一：使用 conda（推荐）
+
 ```bash
 # 创建新环境
 conda create -n xla-npu python=3.11
@@ -28,7 +31,9 @@ conda activate xla-npu
 # 验证安装
 python --version
 ```
+
 #### 方法二：使用系统包管理器
+
 ```bash
 # Ubuntu/Debian
 sudo apt-get update
@@ -39,12 +44,14 @@ python3.11 --version
 ```
 
 ### 2. 安装基本工具
+
 ```bash
 sudo apt-get update
 sudo apt-get install -y wget curl git tar xz-utils build-essential cmake
 ```
 
 ### 3. 克隆 xla-npu 仓库
+
 ```bash
 git clone https://gitcode.com/cann/xla-npu.git /path/to/xla-npu
 ```
@@ -52,25 +59,30 @@ git clone https://gitcode.com/cann/xla-npu.git /path/to/xla-npu
 ## 安装步骤
 
 ### 1. 进入安装脚本目录
+
 ```bash
 cd /path/to/xla-npu/build
 ```
 
 ### 2. 给脚本添加执行权限
+
 ```bash
 chmod +x build.sh
 ```
 
 ### 3. 运行安装脚本
+
 ```bash
 ./build.sh ${action} --npu-auto-fuse-backend=${backend}
 ```
 
 或者，如果你使用 conda 环境：
+
 ```bash
 conda activate xla-npu
 ./build.sh ${action} --npu-auto-fuse-backend=${backend}
 ```
+
 其中 `xla-npu` 为 conda 环境名称（见"安装前准备"一节创建的环境），并非脚本参数。
 
 - ${action}：表示脚本命令，取值如下
@@ -88,12 +100,14 @@ conda activate xla-npu
   - PARALLEL_JOBS：并行编译任务数，默认为cpu核数。可选，如：export PARALLEL_JOBS=4。
 
 ### 4. 验证 XLA-NPU 编译产物
+
 ```bash
 cd /path/to/xla-npu
 ls -lh build/code/xla/bazel-bin/xla/xla_npu/pjrt/c/pjrt_c_api_npu_plugin.so
 ```
 
 ### 5. 设置环境变量
+
 ```bash
 source build/xla_npu_env
 ```
@@ -103,11 +117,13 @@ source build/xla_npu_env
 ### 1. Python 版本不满足要求
 
 **错误信息**：
-```
+
+```text
 Python 版本不满足要求（需要 >= 3.11，当前 3.9.x）
 ```
 
 **解决方案**：
+
 ```bash
 # 使用 conda 安装
 conda install python=3.11
@@ -119,13 +135,15 @@ sudo apt-get install python3.11
 ### 2. 编译时内存不足
 
 **错误信息**：
-```
+
+```text
 java.lang.OutOfMemoryError: Java heap space
 ```
 
 **解决方案**：
 
 减少并行编译任务数：
+
 ```bash
 PARALLEL_JOBS=4 ./build.sh install
 ```
@@ -133,11 +151,13 @@ PARALLEL_JOBS=4 ./build.sh install
 ### 3. 权限问题
 
 **错误信息**：
-```
+
+```text
 无法创建目录: Permission denied
 ```
 
 **解决方案**：
+
 ```bash
 # 确保对工作目录有写权限
 sudo chown -R $USER:$USER /path/to/xla-npu
@@ -149,13 +169,15 @@ sudo ./build.sh install
 ### 4. ge后端场景运行时缺少依赖
 
 **错误信息**：
-```
+
+```text
 INTERNAL: Failed to initialize GE.
 ```
 
 **解决方案**：
 
 安装依赖包：
+
 ```bash
 pip install decorator==5.2.1
 pip install sympy==1.14.0

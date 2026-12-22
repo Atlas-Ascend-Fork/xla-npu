@@ -15,7 +15,7 @@ XLA-NPU 是 OpenXLA/XLA 的昇腾 NPU 后端，位于 JAX 运行时与 CANN 软�
 - 仅支持单张 NPU 卡，不支持集合通信。
 - 仅支持 `jax.jit()` 整图编译。
 
-![XLA-NPU 架构图](../overview.png)
+![XLA-NPU 架构图](../figures/overview.svg)
 
 ## 2. 核心组件
 

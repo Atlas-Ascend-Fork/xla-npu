@@ -1,6 +1,5 @@
 # pre-commit使用指导书
 
-
 ## 1 使用背景
 
 本指导书主要用于指导如何在本地使用代码仓中部署的pre-commit能力（主要包括代码格式化及OAT扫描能力）。
@@ -59,34 +58,34 @@ git commit --allow-empty -m "test pre-commit"
 
 #### 3.2.1 检查内容
 
-**文件类型检查** - 禁止提交二进制文件（.so, .dll, .exe 等）  
-**许可证头检查** - 验证源代码文件包含合规的许可证声明  
+**文件类型检查** - 禁止提交二进制文件（.so, .dll, .exe 等）
+**许可证头检查** - 验证源代码文件包含合规的许可证声明
 
 #### 3.2.2 核心特点
 
--  **增量检查** - 仅检查待提交文件，速度快（< 5 秒）
--  **自动触发** - 每次 `git commit` 自动运行
--  **详细报告** - 自动生成 `result.txt` 摘要和完整报告
--  **零配置** - Java 和 Maven 自动安装（Linux/macOS）
--  **跨平台** - Windows/Linux/macOS 全支持
+- **增量检查** - 仅检查待提交文件，速度快（< 5 秒）
+- **自动触发** - 每次 `git commit` 自动运行
+- **详细报告** - 自动生成 `result.txt` 摘要和完整报告
+- **零配置** - Java 和 Maven 自动安装（Linux/macOS）
+- **跨平台** - Windows/Linux/macOS 全支持
 
 #### 3.2.3 必需软件
 
 | 软件 | 版本要求 | 用途 | 安装方式 |
-|------|---------|------|----------|
-| **Java** | JRE 8+ | 运行 OAT |  **自动安装**（Linux/macOS）<br> 手动安装（Windows）|
-| **Maven** | 3.5+ | 打包 OAT |  **自动安装**（Linux/macOS）<br> 手动安装（Windows）|
+| ------ | --------- | ------ | ---------- |
+| **Java** | JRE 8+ | 运行 OAT | **自动安装**（Linux/macOS）<br> 手动安装（Windows） |
+| **Maven** | 3.5+ | 打包 OAT | **自动安装**（Linux/macOS）<br> 手动安装（Windows） |
 | **Git** | 2.0+ | 版本控制 | 通常已安装 |
 | **pre-commit** | 2.0+ | Hook 框架 | `pip install pre-commit` |
 
 #### 3.2.4 自动安装支持
 
 | 平台 | Java | Maven | 包管理器 | 首次安装时间 |
-|------|------|-------|---------|-------------|
-| **Linux (Ubuntu/Debian)** | 自动 |  自动 | apt | 5-8 分钟 |
-| **Linux (CentOS/RHEL)** |  自动 |  自动 | yum | 5-8 分钟 |
-| **macOS** |  自动 |  自动 | Homebrew | 8-10 分钟 |
-| **Windows** |  手动 |  手动 | - | 需手动安装 |
+| ------ | ------ | ------- | --------- | ------------- |
+| **Linux (Ubuntu/Debian)** | 自动 | 自动 | apt | 5-8 分钟 |
+| **Linux (CentOS/RHEL)** | 自动 | 自动 | yum | 5-8 分钟 |
+| **macOS** | 自动 | 自动 | Homebrew | 8-10 分钟 |
+| **Windows** | 手动 | 手动 | - | 需手动安装 |
 
 #### 3.2.5 重要提示：环境问题自动跳过
 
@@ -95,13 +94,13 @@ git commit --allow-empty -m "test pre-commit"
 **会自动跳过的场景**
 
 | 场景 | 行为 | 提示 |
-|------|------|------|
-| Java/Maven 未安装（Windows） |  跳过检查，允许提交 | 提供手动安装指引 |
-| Java/Maven 自动安装失败 |  跳过检查，允许提交 | 提示手动安装方法 |
-| Maven 打包失败 |  跳过检查，允许提交 | 提供解决方案 |
-| OAT 扫描执行失败 |  跳过检查，允许提交 | 提示重新打包 |
+| ------ | ------ | ------ |
+| Java/Maven 未安装（Windows） | 跳过检查，允许提交 | 提供手动安装指引 |
+| Java/Maven 自动安装失败 | 跳过检查，允许提交 | 提示手动安装方法 |
+| Maven 打包失败 | 跳过检查，允许提交 | 提供解决方案 |
+| OAT 扫描执行失败 | 跳过检查，允许提交 | 提示重新打包 |
 
-** 仍会阻止提交的场景**
+**仍会阻止提交的场景**
 
 | 场景 | 行为 | 原因 |
 |------|------|------|
@@ -110,7 +109,7 @@ git commit --allow-empty -m "test pre-commit"
 
 **跳过检查的提示示例**
 
-```
+```text
 [OAT] Windows 系统无法自动安装 Java
 [OAT] 请手动下载并安装：
   ...（安装步骤）...
@@ -140,7 +139,8 @@ bash scripts/oat_check.sh
 **场景**：尝试提交二进制文件（.so, .dll, .exe 等）。
 
 **输出**：
-```
+
+```text
 ====================================================================
   发现合规性问题
 ====================================================================
@@ -162,12 +162,14 @@ To skip this check temporarily:
 **行为**：**阻止提交，必须修复**
 
 **查看详情**：
+
 ```bash
 cat oat_reports/single/result.txt
 ```
 
 **报告内容示例**：
-```
+
+```text
 ===================================
 OAT Scan Result Summary
 ===================================
@@ -188,6 +190,7 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 ```
 
 **解决方案**：
+
 ```bash
 # 方法 1: 移除二进制文件
 git reset HEAD lib/libtest.so
@@ -207,7 +210,8 @@ git commit -m "update: add binary files to gitignore"
 **场景**：源代码文件缺少或许可证头格式不正确。
 
 **输出**：
-```
+
+```text
 ====================================================================
   发现合规性问题
 ====================================================================
@@ -222,12 +226,14 @@ git commit -m "update: add binary files to gitignore"
 **行为**：**阻止提交，必须修复**
 
 **查看详情**：
+
 ```bash
 cat oat_reports/single/result.txt
 ```
 
 **报告内容示例**：
-```
+
+```text
 ===================================
 OAT Scan Result Summary
 ===================================
@@ -266,6 +272,7 @@ src/utils.cpp: MISSING_LICENSE_HEADER
 ```
 
 **重新提交**：
+
 ```bash
 git add src/main.cpp src/utils.cpp
 git commit -m "fix: add license headers"
@@ -294,7 +301,7 @@ vim oat_reports/single/result.txt
 
 **摘要报告内容**
 
-```
+```text
 ===================================
 OAT Scan Result Summary
 ===================================
@@ -320,7 +327,8 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 **场景**：首次提交，系统未安装 Java。
 
 **输出**：
-```
+
+```text
 ====================================================================
   Java 未安装 - 正在尝试自动安装
 ====================================================================
@@ -339,7 +347,8 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 **场景**：Windows 系统无法自动安装 Java。
 
 **输出**：
-```
+
+```text
 [OAT] Windows 系统无法自动安装 Java
 [OAT] 请手动下载并安装：
 
@@ -355,6 +364,7 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 **行为**：**跳过检查，允许提交**
 
 **后续操作**：
+
 1. 按提示手动安装 Java
 2. 重启终端
 3. 运行 `pre-commit run oat-check` 验证环境
@@ -366,7 +376,8 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 **场景**：Linux/macOS 自动安装 Java 失败。
 
 **输出**：
-```
+
+```text
 [OAT] [ERROR] 自动安装失败
 
 [OAT] 自动安装失败，跳过 OAT 检查
@@ -383,12 +394,14 @@ Full report: oat_reports/single/PlainReport_CANN.txt
 **行为**：**跳过检查，允许提交**
 
 **可能原因**：
+
 - 网络连接问题
 - 包管理器未配置
 - 权限不足
 - macOS 未安装 Homebrew
 
 **解决方案**：
+
 ```bash
 # Linux
 sudo apt update
@@ -412,7 +425,8 @@ pre-commit run oat-check
 **场景**：首次提交，系统未安装 Maven。
 
 **输出**：
-```
+
+```text
 ====================================================================
   Maven 未安装 - 正在尝试自动安装
 ====================================================================
@@ -430,7 +444,8 @@ pre-commit run oat-check
 **场景**：Windows 系统无法自动安装 Maven。
 
 **输出**：
-```
+
+```text
 [OAT] Windows 系统无法自动安装 Maven
 [OAT] 请手动下载并安装：
 
@@ -456,7 +471,8 @@ pre-commit run oat-check
 **场景**：Maven 打包 OAT JAR 失败。
 
 **输出**：
-```
+
+```text
 ====================================================================
   Maven 打包失败
 ====================================================================
@@ -485,6 +501,7 @@ pre-commit run oat-check
 **解决方案**：
 
 **方法 1：手动打包**
+
 ```bash
 cd ../tools_oat
 mvn clean package -DskipTests
@@ -493,6 +510,7 @@ mvn clean package -DskipTests
 ```
 
 **方法 2：配置阿里云镜像（国内网络）**
+
 ```bash
 mkdir -p ~/.m2
 cat > ~/.m2/settings.xml <<'EOF'
@@ -514,12 +532,14 @@ mvn clean package -DskipTests
 ```
 
 **方法 3：从团队获取 JAR**
+
 ```bash
 # 如果团队已有编译好的 JAR，直接复制
 # 将 JAR 文件复制到 ../tools_oat/target/ 目录
 ```
 
 **验证修复**：
+
 ```bash
 pre-commit run oat-check
 ```
@@ -529,7 +549,8 @@ pre-commit run oat-check
 **7) tools_oat 克隆失败**
 
 **输出**：
-```
+
+```text
 [OAT] tools_oat not found. Cloning...
 [OAT] [ERROR] Failed to clone tools_oat.
 [OAT] You can manually clone from: https://gitcode.com/openharmony-sig/tools_oat.git
@@ -538,6 +559,7 @@ pre-commit run oat-check
 **原因**：网络连接问题。
 
 **解决方案**：
+
 ```bash
 # 方法 1: 检查网络
 ping gitcode.com
@@ -560,7 +582,8 @@ git config --global http.proxy http://proxy.example.com:8080
 **场景**：OAT JAR 运行失败。
 
 **输出**：
-```
+
+```text
 ====================================================================
   OAT 扫描执行失败
 ====================================================================
@@ -587,6 +610,7 @@ git config --global http.proxy http://proxy.example.com:8080
 **行为**：**跳过检查，允许提交**
 
 **解决方案**：
+
 ```bash
 # 步骤 1: 删除旧 JAR
 rm ../tools_oat/target/ohos_ossaudittool-*.jar

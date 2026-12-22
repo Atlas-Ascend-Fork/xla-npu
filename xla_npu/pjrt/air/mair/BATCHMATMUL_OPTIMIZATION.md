@@ -5,15 +5,18 @@
 从日志和错误信息分析，发现 Ascend 的 MatMul 操作对 batch 维度的处理存在问题：
 
 **原始错误**：
-```
+
+```text
 OpName:[MatMul215] "[InferShape] The k-axis of a(8) and b(14) tensors must be the same"
 ```
 
 **输入形状**：
+
 - lhs: `[14, 8, 64]`
 - rhs: `[1, 14, 64, 8]`
 
 **转换后**：
+
 - lhs: `[14, 8, 64]`
 - rhs: `[14, 64, 8]`
 
@@ -45,7 +48,7 @@ OpName:[MatMul215] "[InferShape] The k-axis of a(8) and b(14) tensors must be th
 根据 StableHLO `dot_general` 的输入特征，选择最合适的 Ascend Op：
 
 | 场景 | StableHLO dot_general | Ascend Op | 输入形状 |
-|------|----------------------|-----------|----------|
+| ------ | ---------------------- | ----------- | ---------- |
 | 无 batch 维度 | `contracting_dims = [1] x [0]` | MatMul | `[M, K] x [K, N]` |
 | 有 batch 维度 | `batching_dims = [0] x [1]` | BatchMatMul | `[B, M, K] x [B, K, N]` |
 
@@ -85,19 +88,19 @@ if (!lhsBatchingDims.empty()) {
   // 有 batch 维度，使用 BatchMatMul
   lhsReshapeShape = {lhsBatchSize, lhsNonContractSize, lhsContractSize};
   rhsReshapeShape = {rhsBatchSize, rhsContractSize, rhsNonContractSize};
-  
+
   matmulResultShape = {lhsBatchSize, lhsNonContractSize, rhsNonContractSize};
   matmulResult = rewriter.create<BatchMatMulOp>(
-      op.getLoc(), matmulResultType, lhsReshaped, rhsReshaped, 
+      op.getLoc(), matmulResultType, lhsReshaped, rhsReshaped,
       false, false).getResult();
 } else {
   // 无 batch 维度，使用 MatMul
   lhsReshapeShape = {lhsNonContractSize, lhsContractSize};
   rhsReshapeShape = {rhsContractSize, rhsNonContractSize};
-  
+
   matmulResultShape = {lhsNonContractSize, rhsNonContractSize};
   matmulResult = rewriter.create<MatMulOp>(
-      op.getLoc(), matmulResultType, lhsReshaped, rhsReshaped, 
+      op.getLoc(), matmulResultType, lhsReshaped, rhsReshaped,
       nullptr, false, false).getResult();
 }
 ```
@@ -107,14 +110,16 @@ if (!lhsBatchingDims.empty()) {
 #### 例子 1：有 batch 维度
 
 **输入**：
+
 ```mlir
-stablehlo.dot_general %299, %296, 
-  batching_dims = [0] x [1], 
-  contracting_dims = [2] x [2] 
+stablehlo.dot_general %299, %296,
+  batching_dims = [0] x [1],
+  contracting_dims = [2] x [2]
   : (tensor<14x8x64xf32>, tensor<1x14x64x8xf32>) -> tensor<14x8x1x8xf32>
 ```
 
 **转换步骤**：
+
 1. 维度识别：
    - lhs: `[14, 8, 64]` → batch=14, M=8, K=64
    - rhs: `[1, 14, 64, 8]` → batch=14, K=64, N=8
@@ -136,13 +141,15 @@ stablehlo.dot_general %299, %296,
 #### 例子 2：无 batch 维度
 
 **输入**：
+
 ```mlir
-stablehlo.dot_general %24, %arg13, 
-  contracting_dims = [2] x [0] 
+stablehlo.dot_general %24, %arg13,
+  contracting_dims = [2] x [0]
   : (tensor<1x8x896xf32>, tensor<896x128xf32>) -> tensor<1x8x128xf32>
 ```
 
 **转换步骤**：
+
 1. 维度识别：
    - lhs: `[1, 8, 896]` → M=8, K=896
    - rhs: `[896, 128]` → K=896, N=128

@@ -1,4 +1,4 @@
-# Documentation
+# Documentation Overview
 
 English | [简体中文](./README.md)
 
@@ -8,8 +8,8 @@ This directory contains the user guides, design documents and development conven
 
 ```text
 docs/
-├── README.md                        # Documentation index (Chinese)
-├── README_en.md                     # Documentation index (English)
+├── README.md                        # Documentation overview (Chinese)
+├── README_en.md                     # Documentation overview (English)
 └── zh/
     ├── README.md                    # Feature/support list, constraints and FAQ
     ├── build.md                     # Build and verification guide
@@ -21,24 +21,24 @@ docs/
 
 ## User Documentation
 
-- [Features and supported JAX APIs](./zh/README.md) (Chinese): constraints, supported JAX APIs and FAQ.
-- [Build and verification](./zh/build.md) (Chinese): dependencies, one-click build, runtime environment variables and example validation.
-- [Install and uninstall guide](../INSTALL_GUIDE.md) (Chinese): full installation/uninstallation flow and troubleshooting.
-- [Examples](../examples/README.md) (Chinese): run `ops`, `mmoe` and `qwen`, and compare CPU/NPU results.
+- [Features and support list](./en/README.md): overall constraints, supported JAX APIs and FAQ.
+- [Build and verification](./en/build.md): dependency preparation, one-click build, runtime environment variables and sample validation.
+- [Install and uninstall guide](../INSTALL_GUIDE_en.md): full installation/uninstallation flow and troubleshooting.
+- [Sample run verification](../examples/README_en.md): how to run the `ops`, `mmoe` and `qwen` samples and compare results.
 
 ## Design Documentation
 
-- [Architecture](./zh/design/architecture.md) (Chinese): core components, compilation/execution flow, backend selection and extension mechanisms.
-- [Architecture figure](./zh/overview.png): relationship between XLA-NPU, JAX, XLA and CANN.
+- [Architecture](./en/design/architecture.md): core components, compilation/execution flow, backend selection and extension mechanisms.
+- [Architecture figure](./en/figures/overview.svg): relationship between XLA-NPU, JAX, XLA and CANN.
 
 ## Development Conventions
 
-- [Contributing guide](../CONTRIBUTING.md): issue/pull request flow, code style, testing and documentation requirements.
-- [Commit conventions](./zh/precommit_guide.md) (Chinese): clang-format, pre-commit and OAT compliance checks.
-- [AI Agent support](../.opencode/README.md) (Chinese): in-repository context and assisted development workflow for OpenCode / Claude Code.
+- [Contributing guide](../CONTRIBUTING_en.md): issue/pull request flow, code style, testing and documentation requirements.
+- [Commit conventions](./en/precommit_guide.md): clang-format, pre-commit and OAT compliance checks.
+- [AI Agent support](../.opencode/README.md): in-repository context and assisted development workflow for OpenCode / Claude Code.
 
 ## Related Information
 
-- [Security statement](../SECURITY.md): vulnerability reporting channels and process.
+- [Security statement](../SECURITY_en.md): vulnerability reporting channels and process.
 - [License](../LICENSE): Apache License 2.0.
 - [Open-source compliance configuration](../OAT.xml): open-source compliance check configuration.

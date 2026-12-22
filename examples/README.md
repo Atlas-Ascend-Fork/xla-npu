@@ -1,5 +1,7 @@
 # 样例运行验证
 
+简体中文 | [English](./README_en.md)
+
 开发者完成 XLA-NPU 安装后，可通过本目录下的样例验证 XLA-NPU 功能。本代码仓提供基础算子测试和模型推理样例，具体如下。
 
 ## 样例列表
@@ -14,7 +16,7 @@
 
 ## 目录结构说明
 
-```
+```text
 examples/
 ├── common/          # 公共工具模块
 │   ├── base_runner.py   # 基础运行器类
@@ -57,9 +59,11 @@ examples/
 2. 设置运行所需环境变量，参考项目根目录 [README.md](../README.md)
 3. `common/config.py` 中的 `NPU_LIBRARY_NAME` 默认通过环境变量 `XLA_NPU_ROOT_DIR` 自动拼接插件路径，无需手动修改；如需自定义，请修改为 xla-npu 编译产物的实际路径（执行 `source ./build/xla_npu_env` 设置环境变量后，可不用手动修改，参考 [README.md](../README.md)）
 4. 安装 MMOE/QWEN 模型样例所需的 Python 依赖：
+
    ```bash
    pip install flax==0.12.4
    ```
+
 5. 不同编译后端对模型样例的支持存在差异，构建前请参考 [INSTALL_GUIDE.md](../INSTALL_GUIDE.md) 选择 `--npu-auto-fuse-backend`。
 
 ### 运行算子测试样例
@@ -70,6 +74,7 @@ python main.py
 ```
 
 可选参数：
+
 - `--num-runs N`：设置运行次数，默认为 1
 - `--skip-cpu`：跳过 CPU 执行，仅运行 NPU
 - `--skip-npu`：跳过 NPU 执行，仅运行 CPU
@@ -88,6 +93,7 @@ python main.py
 ```
 
 可选参数：
+
 - `--num-runs N`：设置运行次数，默认为 1
 - `--skip-cpu`：跳过 CPU 执行，仅运行 NPU
 - `--skip-npu`：跳过 NPU 执行，仅运行 CPU
@@ -107,6 +113,7 @@ python main.py
 ```
 
 可选参数：
+
 - `--num-runs N`：设置运行次数，默认为 1
 - `--skip-cpu`：跳过 CPU 执行，仅运行 NPU
 - `--skip-npu`：跳过 NPU 执行，仅运行 CPU
@@ -116,6 +123,7 @@ python main.py
 ## 结果对比
 
 样例运行后会自动对比 CPU 和 NPU 的执行结果，输出：
+
 - 执行时间统计
 - 结果差异分析（最大绝对误差、最大相对误差等）
 - 测试结果状态（通过/失败）

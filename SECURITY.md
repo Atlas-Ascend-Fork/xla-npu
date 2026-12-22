@@ -19,16 +19,18 @@
 在运行异常时会退出进程并打印报错信息，建议根据报错提示定位具体错误原因。
 
 ## 公网地址声明
+
 本项目代码中包含的公网地址声明如下所示：
 
-|      类型      |   文件名   |                          公网URL地址                          |                 用途说明                  |
-| :------------: |:----------:| :----------------------------------------------------------- |:----------------------------------------|
-| 依赖 | build/build.sh | https://mirrors.huaweicloud.com/openjdk | 下载 JDK 21 作为编译依赖 |
-| 依赖 | build/build.sh | https://mirrors.huaweicloud.com/bazel | 下载 Bazel 7.7.0 作为编译依赖 |
-| 依赖 | build/build.sh | https://gitcode.com/GitHub_Trending/xl/xla.git | 拉取 XLA 源码作为编译依赖 |
-| 依赖 | build/build.sh | https://mirrors.huaweicloud.com/repository/pypi/simple | 安装 Python 依赖时使用的 pip 镜像源 |
+| 类型 | 文件名 | 公网URL地址 | 用途说明 |
+| :------------: | :----------: | :----------------------------------------------------------- | :---------------------------------------- |
+| 依赖 | build/build.sh | <https://mirrors.huaweicloud.com/openjdk> | 下载 JDK 21 作为编译依赖 |
+| 依赖 | build/build.sh | <https://mirrors.huaweicloud.com/bazel> | 下载 Bazel 7.7.0 作为编译依赖 |
+| 依赖 | build/build.sh | <https://gitcode.com/GitHub_Trending/xl/xla.git> | 拉取 XLA 源码作为编译依赖 |
+| 依赖 | build/build.sh | <https://mirrors.huaweicloud.com/repository/pypi/simple> | 安装 Python 依赖时使用的 pip 镜像源 |
 
 ## 漏洞机制说明
+
 [漏洞管理](https://gitcode.com/cann/community/blob/master/security/security.md)
 
 ## 附录

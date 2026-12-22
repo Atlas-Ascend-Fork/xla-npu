@@ -3,6 +3,7 @@
 ## 问题背景
 
 用户提供的 stablehlo.gather 例子：
+
 ```mlir
 %13 = "stablehlo.gather"(%arg0, %5) <{
   dimension_numbers = #stablehlo.gather<
@@ -18,10 +19,12 @@
 ## StableHLO Gather 语义分析
 
 ### 输入
+
 - **operand**: `tensor<151936x896xf32>` - 被收集的张量
 - **start_indices**: `tensor<1x8x1xi32>` - 起始索引
 
 ### 参数
+
 - **offset_dims = [2]**：切片维度在结果中的位置
 - **collapsed_slice_dims = [0]**：被折叠的切片维度
 - **start_index_map = [0]**：索引映射到 operand 的维度
@@ -29,6 +32,7 @@
 - **slice_sizes = [1, 896]**：每个切片的大小
 
 ### 输出
+
 - **result**: `tensor<1x8x896xf32>`
 
 ### 语义解释
@@ -81,11 +85,13 @@ def GatherV2(x: Tensor, indices: Tensor, axis: int, batch_dims: int = 0):
 ```
 
 **特点**：
+
 - 支持指定轴（axis）
 - 支持 batch_dims
 - 最接近 TensorFlow 的 tf.gather
 
 **适用性**：★★★★★
+
 - 可以处理简单的 gather 操作
 - 需要将 stablehlo.gather 的复杂语义简化为 axis-based gather
 
@@ -104,10 +110,12 @@ def GatherV2D(x: Tensor, indices: Tensor, *, axis: int = 0, batch_dims: int = 0)
 ```
 
 **特点**：
+
 - axis 是属性而不是输入
 - 其他与 GatherV2 相同
 
 **适用性**：★★★★☆
+
 - 与 GatherV2 类似，但 axis 必须是编译时常量
 
 ### 3. GatherNd
@@ -123,10 +131,12 @@ def GatherNd(x: Tensor, indices: Tensor):
 ```
 
 **特点**：
+
 - 支持多维索引
 - indices 的最后一个维度是索引向量
 
 **适用性**：★★★☆☆
+
 - 适合需要多维索引的场景
 - 但 stablehlo.gather 的语义更复杂
 
@@ -144,10 +154,12 @@ def GatherElements(x: Tensor, indices: Tensor, *, dim: int = 0):
 ```
 
 **特点**：
+
 - 按元素收集
 - 类似 PyTorch 的 torch.gather
 
 **适用性**：★★☆☆☆
+
 - 不太适合 stablehlo.gather 的语义
 
 ## 推荐方案
@@ -155,6 +167,7 @@ def GatherElements(x: Tensor, indices: Tensor, *, dim: int = 0):
 ### 方案 1：使用 GatherV2（推荐）
 
 **理由**：
+
 1. 最接近 stablehlo.gather 的语义
 2. 支持 batch_dims，可以处理 batch 维度
 3. 灵活性高，axis 可以是动态输入
@@ -162,12 +175,14 @@ def GatherElements(x: Tensor, indices: Tensor, *, dim: int = 0):
 **转换策略**：
 
 对于用户的例子：
+
 ```mlir
 stablehlo.gather operand<151936x896>, indices<1x8x1>
   -> GatherV2(x=operand, indices=indices_squeezed, axis=0, batch_dims=0)
 ```
 
 **步骤**：
+
 1. Squeeze indices: `[1, 8, 1]` -> `[1, 8]`
 2. 使用 GatherV2，axis=0，batch_dims=0
 3. 结果：`[1, 8, 896]`
@@ -199,7 +214,7 @@ class ConvertGatherOp : public OpConversionPattern<stablehlo::GatherOp> {
   LogicalResult matchAndRewrite(
       stablehlo::GatherOp op, OpAdaptor adaptor,
       ConversionPatternRewriter& rewriter) const final {
-    rewriter.replaceOpWithNewOp<GatherOp>(op, op.getType(), 
+    rewriter.replaceOpWithNewOp<GatherOp>(op, op.getType(),
                                           op.getOperand(),
                                           op.getStartIndices());
     return success();
@@ -208,6 +223,7 @@ class ConvertGatherOp : public OpConversionPattern<stablehlo::GatherOp> {
 ```
 
 **问题**：
+
 1. 没有处理 dimension_numbers
 2. 没有处理 slice_sizes
 3. 没有选择合适的 Ascend Gather 操作
@@ -236,29 +252,29 @@ class ConvertGatherOp : public OpConversionPattern<stablehlo::GatherOp> {
   LogicalResult matchAndRewrite(
       stablehlo::GatherOp op, OpAdaptor adaptor,
       ConversionPatternRewriter& rewriter) const final {
-    
+
     auto dimensionNumbers = op.getDimensionNumbers();
     auto sliceSizes = op.getSliceSizes();
-    
+
     // 分析参数
     auto offsetDims = dimensionNumbers.getOffsetDims();
     auto collapsedSliceDims = dimensionNumbers.getCollapsedSliceDims();
     auto startIndexMap = dimensionNumbers.getStartIndexMap();
     auto indexVectorDim = dimensionNumbers.getIndexVectorDim();
-    
+
     // 简单情况：单轴 gather
-    if (startIndexMap.size() == 1 && 
+    if (startIndexMap.size() == 1 &&
         collapsedSliceDims.size() == 1 &&
         collapsedSliceDims[0] == startIndexMap[0]) {
-      
+
       // 使用 GatherV2
       int64_t axis = startIndexMap[0];
-      
+
       // 创建 axis 常量
       auto axisType = RankedTensorType::get({}, rewriter.getI64Type());
       auto axisAttr = DenseIntElementsAttr::get(axisType, {axis});
       auto axisConst = rewriter.create<ConstantOp>(op.getLoc(), axisType, axisAttr);
-      
+
       // 处理 indices（可能需要 squeeze）
       Value indices = op.getStartIndices();
       if (indexVectorDim == static_cast<int64_t>(op.getStartIndices().getType().getRank()) - 1) {
@@ -266,24 +282,24 @@ class ConvertGatherOp : public OpConversionPattern<stablehlo::GatherOp> {
         auto indicesType = dyn_cast<RankedTensorType>(indices.getType());
         auto indicesShape = indicesType.getShape();
         SmallVector<int64_t> newShape(indicesShape.begin(), indicesShape.end() - 1);
-        
+
         auto newIndicesType = RankedTensorType::get(newShape, indicesType.getElementType());
         auto shapeType = RankedTensorType::get({static_cast<int64_t>(newShape.size())}, rewriter.getI64Type());
         auto shapeAttr = DenseIntElementsAttr::get(shapeType, newShape);
         auto shapeConst = rewriter.create<ConstantOp>(op.getLoc(), shapeType, shapeAttr);
-        
+
         indices = rewriter.create<ReshapeOp>(op.getLoc(), newIndicesType, indices, shapeConst,
                                              rewriter.getI64IntegerAttr(0),
                                              rewriter.getI64IntegerAttr(-1)).getResult();
       }
-      
+
       // 创建 GatherV2
-      rewriter.replaceOpWithNewOp<GatherV2Op>(op, op.getType(), 
-                                              op.getOperand(), indices, 
+      rewriter.replaceOpWithNewOp<GatherV2Op>(op, op.getType(),
+                                              op.getOperand(), indices,
                                               axisConst.getResult(), nullptr);
       return success();
     }
-    
+
     // 复杂情况：需要更复杂的转换
     return rewriter.notifyMatchFailure(op, "Complex gather not yet supported");
   }
