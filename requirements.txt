@@ -3,3 +3,4 @@ jax==0.8.1
 decorator==5.2.1
 sympy==1.14.0
 attrs==25.4.0
+flax==0.12.4

@@ -54,7 +54,6 @@ chmod +x build.sh
 | --- | --- |
 | `0` | Disables fusion and uses only ACLNN to execute operators one by one |
 | `1` | Uses the AFIR/AscIR auto-fusion backend (default) |
-| `2` | Uses the npuir backend |
 | `3` | Uses the GE/AIR backend |
 
 Example:
@@ -164,6 +163,8 @@ python main.py
 ```
 
 The samples automatically compare the CPU and NPU execution results. For detailed parameters, see [Sample run verification](../../examples/README_en.md).
+
+> Note: The default AFIR backend (`--npu-auto-fuse-backend=1`) does not support the Qwen2 sample. Rebuild with `--npu-auto-fuse-backend=3` before running it.
 
 ## 7. Uninstallation
 

@@ -61,7 +61,6 @@ The backend is selected at **build time** through `build/build.sh --npu-auto-fus
 | --- | --- | --- |
 | `0` | ACLNN | Disables fusion and calls ACLNN operator by operator |
 | `1` | AFIR/AscIR | HLO→AFIR→AscIR auto-fusion (default) |
-| `2` | npuir | Uses the npuir backend |
 | `3` | GE/AIR | StableHLO→`mair`→GE graph execution |
 
 ## 6. Fusion Mechanism

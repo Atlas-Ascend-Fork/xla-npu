@@ -61,7 +61,6 @@ XLA-NPU 提供两条可选的 PJRT 执行路径：
 | --- | --- | --- |
 | `0` | ACLNN | 不使用融合，逐算子调用 ACLNN |
 | `1` | AFIR/AscIR | HLO→AFIR→AscIR 自动融合（默认） |
-| `2` | npuir | 使用 npuir 后端 |
 | `3` | GE/AIR | StableHLO→`mair`→GE 图执行 |
 
 ## 6. 融合机制

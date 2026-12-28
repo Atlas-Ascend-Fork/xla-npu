@@ -1021,8 +1021,8 @@ main() {
 
     # 校验参数值
     if [[ -n "$NPU_AUTO_FUSE_BACKEND" ]]; then
-        if [[ ! "$NPU_AUTO_FUSE_BACKEND" =~ ^[0123]$ ]]; then
-            error_exit "--npu-auto-fuse-backend 只能是 0、1、2、3"
+        if [[ ! "$NPU_AUTO_FUSE_BACKEND" =~ ^[013]$ ]]; then
+            error_exit "--npu-auto-fuse-backend 只能是 0、1、3"
         fi
         log_info "NPU自动融合模式: $NPU_AUTO_FUSE_BACKEND"
         export NPU_AUTO_FUSE_BACKEND

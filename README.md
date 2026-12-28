@@ -111,7 +111,6 @@ xla-npu/
 ├── examples/                 # JAX 算子与模型样例
 ├── scripts/                  # 开源合规等辅助脚本
 ├── xla_npu/                  # XLA-NPU 核心实现
-├── CMakeLists.txt            # 历史遗留 CMake 入口
 ├── INSTALL_GUIDE.md          # 安装与卸载指南
 ├── README.md / README_en.md  # 中英文说明
 ├── OAT.xml                   # 开源合规配置
@@ -124,7 +123,6 @@ xla-npu/
 | `.gitcode/` | GitCode 协作模板：Issue 模板、Pull Request 模板与使用说明 |
 | `.opencode/` | OpenCode 项目配置（`opencode.jsonc`）与 AI Agent 使用说明 |
 | `build/build.sh` | 一键安装/构建/卸载脚本：下载 JDK、Bazel 与 XLA，把 `xla_npu/` 软链进 XLA 工作区，用 Bazel 构建 PJRT 插件，生成 `build/xla_npu_env` |
-| `CMakeLists.txt` | 历史遗留的 CMake 入口（顶层脚本指向已不存在的 `xla_npu/mair`，不能直接使用）；GE/AIR 路径的独立调试构建请使用 `xla_npu/pjrt/air/mair/CMakeLists.txt`，正式构建请使用 `build/build.sh` |
 | `xla_npu/client/` | PJRT / StreamExecutor 客户端注册：Platform、Compiler、TransferManager、ComputationPlacer |
 | `xla_npu/pjrt/c/` | PJRT C API 插件入口（`pjrt_c_api_npu_plugin.so`），按后端开关选择执行路径 |
 | `xla_npu/pjrt/npu/` | 基于 StreamExecutor 的 PJRT 客户端实现 |

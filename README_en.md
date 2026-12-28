@@ -111,7 +111,6 @@ xla-npu/
 ├── examples/                 # JAX operator and model samples
 ├── scripts/                  # Auxiliary scripts such as OAT compliance checks
 ├── xla_npu/                  # Core XLA-NPU implementation
-├── CMakeLists.txt            # Legacy CMake entry
 ├── INSTALL_GUIDE.md          # Install and uninstall guide
 ├── README.md / README_en.md  # Chinese and English README
 ├── OAT.xml                   # Open-source compliance configuration
@@ -124,7 +123,6 @@ xla-npu/
 | `.gitcode/` | GitCode collaboration templates: issue templates, pull request template and usage notes |
 | `.opencode/` | OpenCode project configuration (`opencode.jsonc`) and AI Agent notes |
 | `build/build.sh` | One-click install/build/uninstall script: fetches JDK, Bazel and XLA, symlinks `xla_npu/` into the XLA workspace, builds the PJRT plugin with Bazel and generates `build/xla_npu_env` |
-| `CMakeLists.txt` | Legacy CMake entry (the top-level script points to the non-existent `xla_npu/mair` and cannot be used as is); for standalone debugging of the GE/AIR path use `xla_npu/pjrt/air/mair/CMakeLists.txt`, and use `build/build.sh` for the official build |
 | `xla_npu/client/` | PJRT / StreamExecutor client registration (platform, compiler, transfer manager, computation placer) |
 | `xla_npu/pjrt/c/` | PJRT C API plugin entry (`pjrt_c_api_npu_plugin.so`), selects the execution path by backend |
 | `xla_npu/pjrt/npu/` | StreamExecutor-based PJRT client implementation |

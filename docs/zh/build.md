@@ -54,7 +54,6 @@ chmod +x build.sh
 | --- | --- |
 | `0` | 不使用融合，仅使用 ACLNN 逐算子执行 |
 | `1` | 使用 AFIR/AscIR 自动融合后端（默认） |
-| `2` | 使用 npuir 后端 |
 | `3` | 使用 GE/AIR 后端 |
 
 示例：
@@ -164,6 +163,8 @@ python main.py
 ```
 
 样例会自动对比 CPU 与 NPU 的执行结果，详细参数见[样例说明](../../examples/README.md)。
+
+> 注意：默认的 AFIR 后端（`--npu-auto-fuse-backend=1`）不支持运行 Qwen2 样例，需使用 `--npu-auto-fuse-backend=3` 重新构建后再运行。
 
 ## 7. 卸载
 

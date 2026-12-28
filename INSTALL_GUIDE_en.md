@@ -93,7 +93,6 @@ Here `xla-npu` is the conda environment name (the environment created in the "Pr
 - --npu-auto-fuse-backend=`${backend}`: the compilation option. It is supported only when `${action}` is install and is optional. The values of `${backend}` are as follows:
   - 0: disables fusion and uses only aclnn for execution
   - 1 (default): uses the afir backend and does not support running the Qwen2 sample in `examples/qwen`
-  - 2: uses the npuir backend
   - 3: uses the ge backend
 
 - Description of other installation environment variables:
